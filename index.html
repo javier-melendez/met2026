@@ -95,6 +95,32 @@ dialog .tag{padding-right:38px;white-space:pre-wrap}
 #detail{margin-bottom:16px}
 #read{max-width:65vw}
 @media(max-width:600px){nav{padding:14px 16px}}
+
+#veil{position:absolute;inset:0;pointer-events:none;background:#030912;opacity:0;z-index:5}
+#canvas{transition:filter .75s}
+.cinema #canvas{filter:brightness(.76)}
+#tour:has(video.playing) #canvas{filter:brightness(.37)}
+#tour video{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#000;object-fit:contain;opacity:0;pointer-events:none;transition:opacity .6s;z-index:1}
+#tour.cinema video.playing{opacity:1;pointer-events:auto;z-index:2}
+#tour video:fullscreen{opacity:1;pointer-events:auto;position:static;transform:none;width:100%!important;height:100%!important}
+#choices{display:flex;gap:10px}
+#choices button{padding:11px 18px;display:block;text-transform:none;letter-spacing:.04em;font-size:15px}
+#choices button span{display:block;font:12px/1.5 Arial;letter-spacing:0}
+#choices [aria-pressed=true]{background:#112742;color:#ffda93;box-shadow:inset 0 0 0 1px #edc787}
+#choices [aria-pressed=true]::before{content:'■  '}
+#filmStatus{color:var(--gold);font-size:14px}
+#tour nav,.dock{z-index:3;pointer-events:none}
+#tour button{pointer-events:auto}
+#tour.cinema .dock{padding-bottom:6px}
+@media(max-width:650px),(max-height:540px){
+ #tour nav{padding:8px 12px;font-size:14px}
+ #tour nav .row,#choices{gap:5px}
+ #choices button{padding:9px 7px;font-size:13px}
+ #choices button span{font-size:10px}
+ .dock .row{margin-bottom:2px}
+ #tour.cinema .dock{padding-top:0}
+}
+@media(prefers-reduced-motion:reduce){#canvas,#tour video{transition:none}}
 </style>
 </head>
 <body>
@@ -148,12 +174,19 @@ dialog .tag{padding-right:38px;white-space:pre-wrap}
 </section>
 <section id="tour" hidden>
 <canvas id="canvas" aria-label="Galería virtual"></canvas>
-<nav><button id="home">← &nbsp; Portada</button><div class="row"><button id="centerView">Inicio</button><button class="round" id="help" aria-label="Ayuda">?</button></div></nav>
+<div id="veil"></div>
+<video id="film37" src="e-37.mp4" controls tabindex="-1" playsinline preload="none" aria-label="E-37 · Calculadora de términos"></video>
+<video id="film38" src="e-38.mp4" controls tabindex="-1" playsinline preload="none" aria-label="E-38 · Multadora"></video>
+<nav><button id="home">← &nbsp; Portada</button><div class="row"><button id="cinema">Cine</button><button id="centerView">Inicio</button><button class="round" id="help" aria-label="Ayuda">?</button></div></nav>
 <div class="dock"><div class="row">
 <button class="round" id="prev" aria-label="Cuadro anterior">←</button>
 <button class="btn" id="read"></button>
+<div id="choices" hidden>
+<button class="btn" id="video1" aria-pressed="false">Video uno<span>Calculadora de términos</span></button>
+<button class="btn" id="video2" aria-pressed="false">Video dos<span>Multadora</span></button>
+</div>
 <button class="round" id="next" aria-label="Cuadro siguiente">→</button>
-</div></div>
+</div><div id="filmStatus" role="status"></div></div>
 </section>
 <dialog id="modal" aria-labelledby="title">
 <progress id="progress" aria-label="Avance"></progress>
@@ -199,6 +232,7 @@ const modal=$('modal'), canvas=$('canvas'), keys=new Set(), panels=[]
 const eyeHeight=1.75, turnSpeed=Math.PI/2, walkSpeed=3.3
 let current=0, renderer, scene, camera, floor, yaw=0, pitch=0, target, pointer, frame, last=0
 // La placa y la puerta ocupan paredes opuestas, fuera de la numeración.
+const filmAspect=24/13 // E-37 y E-38, 1920 × 1040
 const wallCount=slides.length+2
 const wallAngle=slot=>-slot*2*Math.PI/wallCount
 const angle=i=>{
@@ -240,8 +274,9 @@ const captions=[
  ["Decisiones más claras","Doce subtipos de autos permiten identificar las causas de archivo."],
  ["Compartir lo aprendido","Otras áreas pueden adaptar las reglas, los cálculos y la forma de medir resultados."],
  ["Cinco personas, un equipo","Cinco funcionarios unieron su experiencia para mejorar el trámite."],
- ["Una respuesta oportuna","Criterios comunes y menos cálculos manuales para atender mejor a los consumidores."]
+ [slides[9][3],"Criterios comunes y menos cálculos manuales para atender mejor a los consumidores."]
 ]
+const numberOf=n=>String(n+1).padStart(2,'0')
 function poster(n){
  const [title,description]=captions[n]
  const map=surface(1400,900,g=>{
@@ -260,7 +295,7 @@ function poster(n){
   g.fillStyle=shade;g.fillRect(0,450,1400,450)
   g.fillStyle='#f2cc88';g.fillRect(66,603,82,5)
   g.font='600 29px Arial'
-  g.fillText(String(n+1).padStart(2,'0')+'   /   '+names[slides[n][0]].toUpperCase(),170,616)
+  g.fillText(numberOf(n)+'   /   '+names[slides[n][0]].toUpperCase(),170,616)
   g.fillStyle='#fffaf0';g.font='76px Georgia'
   g.fillText(title,64,707,1270)
   g.font='43px Arial';g.fillStyle='#f5f4ef'
@@ -656,17 +691,28 @@ function build(){
    }`
  })
  function architecturalPanel(wall,door){
-  const w=door?2.84:4.38,h=door?4.26:2.92,y=door?h/2:2.35
-  const map=surface(door?1024:1536,door?1536:1024,g=>{
+  const w=door?2.84:4.38,h=door?4.26:w/filmAspect,y=door?h/2:2.35
+  const map=surface(door?1024:1920,door?1536:1040,g=>{
    g.fillStyle=door?'#412819':'#eee4d1';g.fillRect(0,0,1536,1536)
   })
   const image=new Image()
   image.onload=()=>{
-   map.image.getContext('2d').drawImage(image,0,0,map.image.width,map.image.height)
+   const g=map.image.getContext('2d'), W=map.image.width,H=map.image.height
+   if(door)g.drawImage(image,0,0,W,H)
+   else{
+    // Ampliar únicamente los márgenes de mármol, conservando el centro y las esquinas.
+    const scale=H/image.height, pad=(W-image.width*scale)/2
+    const cuts=[0,76,111,image.width-111,image.width-76,image.width]
+    const dst=cuts.map((x,k)=>Math.round(x*scale+(k<2?0:k<4?pad:2*pad)))
+    for(let k=0;k<5;k++){
+     g.drawImage(image,cuts[k],0,cuts[k+1]-cuts[k],image.height,dst[k],0,dst[k+1]-dst[k],H)
+    }
+   }
    map.needsUpdate=true;frameDirty=true
   }
   image.src=door?window.salaMET.door:window.salaMET.logo
   const face=place(wall,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map}),0,y,.158)
+  if(!door)screenFace=face
   face.name=door?'Puerta al jardín':'Placa SIC'
   box(wall,0,y,.075,w+.06,h+.06,.15,door?walnut:brass)
   if(door){
@@ -745,6 +791,102 @@ function build(){
  })
  resize()
 }
+// Proyección en el plano frontal de la placa. El video nativo conserva sus controles.
+let screenFace,cinema=false,nearScreen=false,activeFilm=null,transitionId=0
+const movies=[$('film37'),$('film38')]
+const movieButtons=[$('video1'),$('video2')]
+function showChoices(visible){
+ nearScreen=visible
+ $('read').hidden=visible
+ $('choices').hidden=!visible
+}
+function expandFilm(film){
+ // Solicitar la pantalla completa durante el clic, sin esperar a que termine la transición.
+ try{
+  const expand=film.requestFullscreen||film.webkitRequestFullscreen||film.webkitEnterFullscreen
+  expand?.call(film)?.catch(()=>{}) // La proyección en la pared sigue disponible.
+ }catch{}
+}
+function restoreWall(film){
+ try{
+  if(document.fullscreenElement===film||document.webkitFullscreenElement===film){
+   const exit=document.exitFullscreen||document.webkitExitFullscreen
+   exit?.call(document)?.catch(()=>{})
+  }else if(film.webkitDisplayingFullscreen)film.webkitExitFullscreen?.()
+ }catch{}
+}
+function stopFilm(){
+ const old=activeFilm
+ activeFilm=null
+ if(old){restoreWall(old);old.tabIndex=-1;old.pause();if(old.readyState)old.currentTime=0;old.classList.remove('playing')}
+ movieButtons.forEach(b=>b.setAttribute('aria-pressed','false'))
+ $('filmStatus').textContent=''
+}
+function leaveCinema(){
+ if(!cinema&&!nearScreen)return
+ transitionId++
+ cinema=false
+ stopFilm()
+ showChoices(false)
+ $('tour').classList.remove('cinema','projecting')
+ $('cinema').textContent='Cine'
+}
+function alignScreen(){
+ const tangent=Math.tan(camera.fov*Math.PI/360)
+ const {width,height}=screenFace.geometry.parameters
+ const distance=Math.max(width/(2*.89*tangent*camera.aspect),height/(2*Math.min(.65,Math.max(.25,1-200/innerHeight))*tangent))
+ camera.position.set(0,2.35,-roomRadius+.158+Math.min(distance,roomRadius-3.3))
+ camera.rotation.set(0,0,0)
+ camera.updateMatrixWorld()
+ const edge=screenFace.localToWorld(new THREE.Vector3(width/2,height/2,0)).project(camera)
+ const w=edge.x*innerWidth,h=w/filmAspect
+ for(const film of movies){
+  film.style.width=w+'px';film.style.height=h+'px'
+ }
+ frameDirty=true
+}
+function openCinema(){
+ if(cinema)return
+ stopMotion();pointer=null;target=null;overview=false
+ cinema=true;showChoices(true)
+ $('cinema').textContent='Salir del cine'
+ const id=++transitionId
+ const focus=()=>{
+  if(id!==transitionId||!cinema)return
+  yaw=0;pitch=0;alignScreen()
+  $('tour').classList.add('cinema')
+ }
+ if(reduced.matches){focus();return}
+ $('veil').animate([{opacity:0},{opacity:1,offset:.4},{opacity:1,offset:.52},{opacity:0}],{duration:740})
+ setTimeout(focus,330)
+}
+function playFilm(i){
+ openCinema()
+ const film=movies[i]
+ if(activeFilm===film){stopFilm();return}
+ stopFilm();activeFilm=film
+ movieButtons[i].setAttribute('aria-pressed','true')
+ $('filmStatus').textContent='Cargando…'
+ const failed=()=>{
+  if(activeFilm!==film)return
+  stopFilm();$('filmStatus').textContent='No se pudo abrir el video. Inténtalo de nuevo.'
+ }
+ film.onerror=failed
+ film.onplaying=()=>{
+  if(activeFilm!==film)return
+  $('filmStatus').textContent=''
+  film.tabIndex=0;film.classList.add('playing')
+ }
+ film.onended=()=>{if(activeFilm===film)stopFilm()}
+ if(film.ended)film.currentTime=0
+ film.defaultPlaybackRate=1.5
+ film.playbackRate=1.5
+ film.play().catch(failed)
+ expandFilm(film)
+}
+movieButtons.forEach((b,i)=>b.onclick=()=>playFilm(i))
+$('cinema').onclick=()=>cinema?centralView():openCinema()
+
 function resize(){
  if(!renderer)return
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
@@ -752,6 +894,7 @@ function resize(){
  camera.aspect=innerWidth/innerHeight
  camera.fov=Math.max(58,2*Math.atan(.5/camera.aspect)*180/Math.PI)
  camera.updateProjectionMatrix()
+ if(cinema)alignScreen()
 }
 function select(i){
  current=(i+slides.length)%slides.length
@@ -774,6 +917,7 @@ function motionStep(axis,goal,dt){
  return goal*dt+(previous-speed)*tau
 }
 function centralView(){
+ leaveCinema()
  overview=true;target=null;stopMotion()
  yaw=.18;pitch=.045
  const d=Math.min(9,Math.max(6.1,3.85/camera.aspect**.45))
@@ -782,6 +926,7 @@ function centralView(){
  $('canvas').setAttribute('aria-label','Balanza dorada sobre un pedestal de mármol en el centro de la sala')
 }
 function guide(i,instant=false){
+ leaveCinema()
  stopMotion()
  if(overview||Math.abs(wrap(yaw-angle(i)))>1.45||Math.hypot(camera.position.x,camera.position.z)<6){instant=true;overview=false}
  select(i)
@@ -803,7 +948,7 @@ let direction,inverse,lastPose,lastAspect
 function animate(now){
  const dt=Math.min(.05,(now-last)/1000);last=now
  const p=camera.position
- if(!modal.open){
+ if(!modal.open&&!cinema){
   const held=(a,b)=>Number(keys.has(a)||keys.has(b))
   const turn=held('a','arrowleft')-held('d','arrowright')
   const walk=held('w','arrowup')-held('s','arrowdown')
@@ -827,6 +972,9 @@ function animate(now){
   camera.rotation.set(pitch,yaw,0,'YXZ')
   if(!target){
    inverse.copy(camera.quaternion).invert()
+   const screen=screenFace.getWorldPosition(direction).sub(p).applyQuaternion(inverse)
+   const visible=screen.z<0&&Math.abs(screen.x/screen.z)<.32&&p.z<-3.3
+   if(visible!==nearScreen)showChoices(visible)
    let looking=-1,best=.33
    panels.forEach((o,index)=>{
     const q=o.getWorldPosition(direction).sub(p).applyQuaternion(inverse)
@@ -853,6 +1001,7 @@ function enter(i){
  frame=requestAnimationFrame(animate)
 }
 function home(){
+ leaveCinema()
  cancelAnimationFrame(frame);stopMotion();pointer=null
  $('tour').hidden=true;$('start').hidden=false;$('enter').focus()
 }
@@ -860,10 +1009,11 @@ let frameDirty=false,page=-1
 const pdf=document.querySelector('header a').getAttribute('href')
 function show(i){
  if(i!==-1)return present(i)
+ if(activeFilm)activeFilm.pause()
  page=-1;stopMotion();pointer=null
  $('tag').textContent='Guía de visita'
  $('title').textContent='Cómo recorrer la sala'
- $('story').textContent='Pulsa «Inicio» para volver a la balanza. Usa las flechas inferiores para recorrer los 10 cuadros. Pulsa un cuadro o «Ver ficha» para consultar el texto. Dentro de ella, avanza o retrocede con las flechas del teclado.'
+ $('story').textContent='Pulsa «Cine» o el logo de la SIC y elige un video. Pulsa otra vez su botón para detenerlo y recuperar el logo. Pulsa «Inicio» para volver a la balanza. Usa las flechas inferiores para recorrer los 10 cuadros. Pulsa un cuadro o «Ver ficha» para consultar el texto. Dentro de ella, avanza o retrocede con las flechas del teclado.'
  $('detail').textContent='Avanza con ↑ o W y retrocede con ↓ o S. Gira 360° con ← y → o con A y D. También puedes arrastrar horizontalmente para girar y tocar el suelo para caminar. Pulsa Esc para cerrar una ficha o volver a la portada.'
  $('source').hidden=$('back').hidden=$('progress').hidden=true
  $('continue').textContent='Volver a la sala'
@@ -876,7 +1026,7 @@ function present(n){
  const [i,p,refs,title,story,points,series]=slides[n]
  if(!$('tour').hidden){guide(n,true);camera.rotation.set(pitch,yaw,0,'YXZ');frameDirty=true}
  else select(n)
- $('tag').textContent='0'+(i+1)+' · '+names[i]+'   /   '+(n+1)+' de '+slides.length
+ $('tag').textContent=numberOf(n)+' de '+slides.length+' · '+names[i]
  $('title').textContent=title
  $('story').textContent=story
  $('progress').hidden=false
@@ -908,13 +1058,15 @@ modal.onkeydown=e=>{
 }
 names.forEach((name,i)=>{
  const button=document.createElement('button')
- button.innerHTML='<b>0'+(i+1)+'</b>'+name
- button.onclick=()=>present(slides.findIndex(s=>s[0]===i))
+ const first=slides.findIndex(s=>s[0]===i)
+ const last=slides.map(s=>s[0]).lastIndexOf(i)
+ button.innerHTML='<b>'+numberOf(first)+(last>first?'–'+numberOf(last):'')+'</b>'+name
+ button.onclick=()=>present(first)
  $('stations').append(button)
 })
 $('enter').onclick=()=>enter(0)
-$('prev').onclick=()=>guide(overview?-1:current-1)
-$('next').onclick=()=>guide(overview?0:current+1)
+$('prev').onclick=()=>guide(nearScreen||overview?-1:current-1)
+$('next').onclick=()=>guide(nearScreen||overview?0:current+1)
 $('home').onclick=home
 $('centerView').onclick=centralView
 $('help').onclick=()=>show(-1)
@@ -926,6 +1078,10 @@ addEventListener('resize',resize)
 addEventListener('blur',()=>{stopMotion();pointer=null})
 addEventListener('keydown',e=>{
  if(modal.open||$('tour').hidden)return
+ if(cinema){
+  if(e.key==='Escape'&&!document.fullscreenElement)centralView()
+  return
+ }
  if(e.key==='Escape')home()
  else if(!e.altKey&&!e.metaKey&&!e.ctrlKey){
   const key=e.key.toLowerCase()
@@ -937,7 +1093,7 @@ addEventListener('keydown',e=>{
 })
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()))
 canvas.onpointerdown=e=>{
- if(!e.isPrimary)return
+ if(cinema||!e.isPrimary)return
  stopMotion()
  canvas.setPointerCapture(e.pointerId)
  pointer={x:e.clientX,y:e.clientY,yaw,moved:false}
@@ -956,7 +1112,8 @@ canvas.onpointerup=e=>{
  if(moved)return
  const ray=new THREE.Raycaster()
  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
- const hit=ray.intersectObjects([...panels,floor,centerpiece],true)[0]
+ const hit=ray.intersectObjects([...panels,floor,centerpiece,screenFace],true)[0]
+ if(hit&&hit.object===screenFace){openCinema();return}
  if(hit&&hit.object!==floor&&!panels.includes(hit.object)){
   if(hit.object.parent===centerpiece&&hit.point.y<.04)return
   guide(0,true);return
