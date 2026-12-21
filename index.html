@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Del cálculo manual a la decisión oportuna · MET 2026</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#ecc789;--paper:#fff9ef;--navy:#08182b;--edge:clamp(22px,6vw,120px);--line:1px solid #eac78a44}
+body{margin:0;background:var(--navy);color:var(--paper);font:16px/1.55 Arial,sans-serif}
+button,a{color:inherit;cursor:pointer;font:inherit;background:none;border:none;text-decoration:none}
+button:hover,a:hover{color:var(--gold)}
+button:focus-visible,a:focus-visible{outline:2px solid white;outline-offset:3px}
+#start{position:relative;isolation:isolate;min-height:100svh;padding:0 var(--edge);display:flex;flex-direction:column;background:radial-gradient(ellipse at 76% 44%,#204469,#102945 40%,#071629 85%);overflow:hidden}
+header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{height:clamp(78px,12vh,130px);border-bottom:var(--line)}
+.logo{font:25px Georgia;letter-spacing:.06em;display:flex;align-items:center;gap:14px}
+.logo svg{width:36px;stroke:var(--gold);fill:none;stroke-width:1.5}
+small,.tag,.btn,footer,header a{font:600 11px/1.5 Arial;letter-spacing:.17em;text-transform:uppercase}
+header small{border-left:var(--line);padding-left:16px;color:#e0e6ee;font-size:10px;letter-spacing:.12em}
+header a{display:flex;gap:12px;align-items:center}
+header a span{font:22px Arial;color:var(--gold)}
+main{margin:auto 0;padding:7vh 0}
+.tag{color:var(--gold);display:flex;align-items:center;gap:14px}
+.tricolor{flex-shrink:0;width:27px;height:18px;background:linear-gradient(#ffcd00 50%,#1453bc 50% 75%,#e5223a 75%);box-shadow:0 0 0 1px #ffffff22}
+.tag:before{content:'';width:42px;height:1px;background:currentColor}
+h1,h2{font:normal clamp(46px,5.45vw,112px)/1.04 Georgia,'Times New Roman',serif;letter-spacing:-.045em;margin:.37em 0}
+em{color:var(--gold)}
+p{color:#d2dbe5;font-size:clamp(16px,1.28vw,23px);max-width:39ch;margin:0 0 2em}
+.btn{background:linear-gradient(112deg,#f5d69d,#d6a960);color:#071629;padding:19px 25px;display:inline-flex;gap:32px;align-items:center;justify-content:center;transition:.25s}
+.btn:hover{color:#071629;filter:brightness(1.1);transform:translateY(-2px)}
+.arrow{width:26px;stroke:currentColor;stroke-width:1.5;fill:none}
+footer{border-top:var(--line);min-height:96px;padding:20px 0;letter-spacing:.12em;color:#ccd5e0}
+footer button{padding:10px 0;display:flex;gap:12px;align-items:center}
+footer b{color:var(--gold);font:italic 19px Georgia}
+#art{position:absolute;width:45vw;right:0;top:50%;transform:translateY(-50%);z-index:-1;max-height:78vh}
+canvas,#tour{position:fixed;inset:0;touch-action:none}
+canvas{cursor:grab}
+canvas:active{cursor:grabbing}
+nav,.dock{position:absolute;left:0;right:0;padding:22px var(--edge);background:linear-gradient(#061323e8,transparent)}
+.round{border:1px solid #e9ce9977;border-radius:50%;width:44px;height:44px;background:#08182bd9;display:grid;place-items:center;font:22px Georgia}
+.dock{bottom:0;background:linear-gradient(transparent,#061323ea 65%);text-align:center;padding-top:50px}
+.dock .row{justify-content:center;margin-bottom:16px}
+#read{min-width:170px;gap:12px;padding:15px;text-transform:none;font-size:14px;letter-spacing:.05em;white-space:pre}
+dialog{background:radial-gradient(at top right,#19395a,#0a1d34);color:inherit;border:var(--line);padding:clamp(25px,5vw,65px);width:min(590px,92vw)}
+dialog::backdrop{background:#030e1dcc;backdrop-filter:blur(6px)}
+dialog .round{position:absolute;right:14px;top:14px}
+h2{font-size:clamp(35px,4vw,54px);margin:26px 0 20px}
+dialog p{max-width:none;font-size:17px;margin-bottom:20px}
+#detail{white-space:pre-line;border-top:var(--line);padding-top:18px;color:var(--gold);font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:1000px){
+footer{font-size:9px;letter-spacing:.06em}footer button{gap:6px}
+main p{max-width:44vw}h1{font-size:5.55vw}
+}
+@media(max-width:740px){
+header small{display:none}
+header a{font-size:9px}
+.logo{font-size:20px;gap:8px}
+main{text-align:center;padding:24px 0}
+#art{position:relative;inset:auto;transform:none;width:min(68vw,32svh);max-height:none;margin:0 auto 18px;display:block}
+.tag{justify-content:center;font-size:9px}
+.tag:before{display:none}
+h1{font-size:9vw;margin:18px 0}
+main p{max-width:36ch;margin:0 auto 24px;font-size:15px}
+footer{flex-wrap:wrap;justify-content:center;gap:2px 16px;min-height:0;padding:10px 0}
+footer button{padding:4px 0}
+.dock{padding:45px 10px 12px}.dock .row{gap:8px}
+#read{min-width:0;flex:1;max-width:245px;letter-spacing:.06em}
+dialog .tag{justify-content:start}
+}
+#present{margin:14px 0 0 18px;border-bottom:1px solid #e9c58a94;color:var(--gold);font-size:15px;padding:5px 0}
+footer{flex-wrap:wrap;gap:4px 16px}
+footer button{gap:7px}
+dialog{width:min(880px,94vw);max-height:92svh;padding:clamp(24px,4vw,50px);padding-bottom:0;overscroll-behavior:contain}
+dialog h2{font-size:clamp(32px,3.6vw,51px);margin:20px 0;line-height:1.07;text-wrap:balance}
+dialog .tag{padding-right:38px;white-space:pre-wrap}
+#story{font-size:clamp(16px,1.35vw,20px);color:#f5f5f2}
+#detail{white-space:normal;color:#d6e1ed;line-height:1.5;font-size:16px;display:grid;gap:14px}
+#detail strong{color:var(--gold);display:block;font-weight:500;font-family:Georgia,serif;font-size:19px}
+#source{color:#bcd2e8;font-size:13px;overflow-wrap:anywhere}
+#source:hover{text-decoration:underline}
+.controls{position:sticky;bottom:0;background:#0c2038;padding:16px 0;display:flex;justify-content:space-between;align-items:center;border-top:var(--line);margin-top:18px}
+.controls .btn{margin-left:auto;padding:13px 18px}
+#progress{position:absolute;top:0;left:0;width:100%;height:3px;accent-color:var(--gold)}
+@media(max-width:1160px){footer{display:grid;grid-template-columns:repeat(4,1fr);gap:0 10px}}
+@media(max-width:740px){
+ #present{display:block;margin:12px auto 0}
+ footer{grid-template-columns:repeat(2,1fr)}
+ #detail{font-size:15px}
+ #detail strong{font-size:17px}
+ .controls button{font-size:12px}
+}
+
+#detail{margin-bottom:16px}
+#read{max-width:65vw}
+@media(max-width:600px){nav{padding:14px 16px}}
+</style>
+</head>
+<body>
+<section id="start">
+<header>
+<div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M2 12L20 3l18 9zM5 15h30M7 17v14m4-14v14m7-14v14m4-14v14m7-14v14m4-14v14M5 33h30M2 36h36"/></svg>MET 2026<small>Mejor equipo<br>de trabajo</small></div>
+<a href="informe.pdf" target="_blank" rel="noopener">Ver informe <span>↗</span></a>
+</header>
+<main>
+<svg id="art" viewBox="0 0 600 600" aria-hidden="true">
+<defs>
+<linearGradient id="metal"><stop stop-color="#96612d"/><stop offset=".22" stop-color="#ffdf9d"/><stop offset=".39" stop-color="#fff1c3"/><stop offset=".54" stop-color="#c78f4a"/><stop offset=".8" stop-color="#805325"/><stop offset="1" stop-color="#f8d18a"/></linearGradient>
+<linearGradient id="rim" x2="0" y2="1"><stop stop-color="#fff0bb"/><stop offset=".45" stop-color="#eab766"/><stop offset="1" stop-color="#83552c"/></linearGradient>
+<g id="pan" stroke="#efc782" stroke-width="1.4" fill="none">
+<path d="M0 183L-91 350M0 183V350M0 183L91 350M-4 185L-86 350M4 185L86 350"/>
+<circle cy="176" r="8" fill="#102842" stroke-width="3"/>
+<path fill="url(#metal)" d="M-95 350Q0 447 95 350Z"/>
+<path fill="url(#rim)" d="M-99 347Q0 353 99 347L95 354Q0 364 -95 354Z"/>
+<path d="M-75 365Q0 392 75 365M-48 384Q0 398 48 384"/>
+</g>
+<g id="arm" fill="url(#rim)" stroke="#f1c581">
+<path d="M300 164C234 104 184 190 143 162Q117 148 127 176C171 209 234 133 300 186Z"/>
+<path d="M300 187Q259 153 211 177Q268 161 300 199Z"/>
+</g>
+</defs>
+<g fill="none" stroke="#ebc689">
+<circle cx="300" cy="300" r="282" opacity=".25"/>
+<circle cx="300" cy="300" r="265" stroke-width="11" stroke-dasharray="1 6.71" opacity=".55"/>
+<circle cx="300" cy="300" r="255" opacity=".6"/>
+<circle cx="300" cy="300" r="226" opacity=".24"/>
+<path d="M300 0v600M0 300h600M105 105l390 390M105 495l390-390M38 176h524M38 350h524M127 88v424M473 88v424" opacity=".15"/>
+<path d="M300 6l5 12-5 12-5-12zM300 570l5 12-5 12-5-12z" fill="#f6d392"/>
+</g>
+<g fill="url(#metal)" stroke="#edc37c">
+<path d="M300 75C295 96 272 106 296 124L289 153H311L304 124C328 106 305 96 300 75ZM289 184L280 425H320L311 184Z"/>
+<path d="M286 224H314L320 237H280ZM280 244H320L311 257H289ZM280 416H320L327 429H273ZM272 435H328Q333 461 385 466V475H215V466Q267 461 272 435ZM208 481H392L404 493H196Z"/>
+<path d="M291 263l-5 144m12-144-2 144m9-144 3 144" fill="none"/>
+<use href="#arm"/><use href="#arm" transform="translate(600) scale(-1 1)"/>
+<circle cx="300" cy="174" r="28"/><circle cx="300" cy="174" r="22" fill="#102842"/>
+<path d="M300 155l5 14 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#ffdc92"/>
+<use href="#pan" x="127"/><use href="#pan" x="473"/>
+</g>
+</svg>
+<div class="tag">Superintendencia de Industria y Comercio <span class="tricolor" role="img" aria-label="Bandera de Colombia"></span></div>
+<h1>Del cálculo manual<br>a la <em>decisión oportuna</em></h1>
+<p>Grupo de Trabajo para la Verificación del Cumplimiento</p>
+<button class="btn" id="enter">Entrar al recorrido <svg class="arrow" viewBox="0 0 28 18"><path d="M0 9h26m-8-8 8 8-8 8"/></svg></button>
+<button id="present">Ver presentación</button>
+</main>
+<footer id="stations" aria-label="Acceso directo a las estaciones"></footer>
+</section>
+<section id="tour" hidden>
+<canvas id="canvas" aria-label="Galería virtual"></canvas>
+<nav><button id="home">← &nbsp; Portada</button><div class="row"><button id="centerView">Inicio</button><button class="round" id="help" aria-label="Ayuda">?</button></div></nav>
+<div class="dock"><div class="row">
+<button class="round" id="prev" aria-label="Cuadro anterior">←</button>
+<button class="btn" id="read"></button>
+<button class="round" id="next" aria-label="Cuadro siguiente">→</button>
+</div></div>
+</section>
+<dialog id="modal" aria-labelledby="title">
+<progress id="progress" aria-label="Avance"></progress>
+<button class="round" id="close" aria-label="Cerrar">×</button>
+<div class="tag" id="tag"></div><h2 aria-live="polite" id="title"></h2>
+<p id="story"></p><div id="detail"></div>
+<a id="source" target="_blank" rel="noopener"></a>
+<div class="controls"><button id="back">← Anterior</button>
+<button class="btn" id="continue"></button>
+</div></dialog>
+<script src="fotos-recorrido.js"></script>
+<script src="three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const names=['Contexto','Soluciones','Resultados','Beneficios','Continuidad','Equipo','Cierre']
+const descriptions=[
+ "Una consumidora conversa con un vendedor junto a una cafetera.",
+ "Una abogada y un campesino revisan las fechas de un calendario.",
+ "Una pareja de viajeros consulta sus documentos con una abogada.",
+ "Dos mujeres wayuu consultan una notificación en La Guajira.",
+ "Una pareja campesina lee una carta en su finca cafetera.",
+ "Una comerciante y un cliente revisan un recibo en una tienda de bicicletas.",
+ "Una mujer wayuu recibe una carpeta en una oficina de atención.",
+ "Una abogada comparte sus conocimientos con dos colegas.",
+ "Los cinco integrantes del equipo posan en la oficina con adornos navideños.",
+ "Tres generaciones de una familia caminan juntas en Colombia."
+]
+const photos=window.fotosRecorrido
+// Bloque, página, evidencias, título, relato, puntos clave y series.
+const slides=[
+ [0,1,"","Cuando una empresa incumple","Un consumidor ya tiene una sentencia a su favor, pero la empresa no cumple. Al recibir el aviso, el Grupo de Verificación debe establecer si llegó a tiempo y si procede una multa.",[["El problema","Tras la descongestión de 2024, más casos llegaron a la fase sancionatoria. Los cálculos manuales, las plantillas distintas y la liquidación de aerolíneas como FAST y ULTRA complicaron el trámite."],["El reto","Del 3 de julio de 2025 al 30 de octubre de 2026, cinco funcionarios trabajaron para dar respuestas más oportunas y uniformes con los recursos disponibles."]]],
+ [1,3,"E-10 a E-13, E-26, E-37 y E-38","Dos herramientas para una decisión","Una herramienta que había creado un integrante del Grupo pasó a manos de todo el equipo. Al probarla con expedientes, los funcionarios acordaron reglas de conteo y desarrollaron dos soluciones.",[["Contador de términos","Clasifica el aviso como prematuro, oportuno o extemporáneo. Descuenta las suspensiones de términos y muestra cuáles aplicó para que el funcionario pueda comprobar el cálculo."],["Multadora","Calcula la sanción en unidades de valor básico (UVB) y la expresa en letras y números. Las plantillas toman el resultado directamente, sin volver a digitarlo."]]],
+ [1,4,"E-27 a E-33","Un criterio común para empresas en liquidación","Las sentencias contra aerolíneas en liquidación planteaban una misma pregunta en muchos expedientes. ¿Cómo proceder cuando cumplir resulta legalmente imposible?",[["Estudio conjunto","El equipo reunió 14 insumos jurídicos. El 11 de marzo de 2026, la coordinación expidió el Lineamiento 005-2026."],["Aplicación","Los funcionarios revisaron y ajustaron un modelo de auto de archivo para resolver de manera uniforme los casos que cumplían los criterios. El auto quedó registrado en cada expediente."]]],
+ [2,5,"E-06 y E-30","59 % más autos de terminación al mes","Con los mismos cinco funcionarios, el promedio mensual pasó de 775 autos entre enero y abril de 2025 a 1.232 entre julio y diciembre. El Grupo verificó el resultado con el reporte de procesos finalizados.",[["16.977 autos de terminación","Entre el 1 de julio de 2025 y el 30 de octubre de 2026, el Grupo dictó autos de archivo y de imposición de multa."],["1.809 archivos por imposibilidad legal","De los 1.809 autos de archivo por imposibilidad legal de cumplir, 1.750 se dictaron en abril y mayo de 2026."]],[["Ene–abr 2025",775],["Jul–dic 2025",1232]]],
+ [2,6,"E-02 a E-05","El inventario bajó a 7.095 actuaciones","El inventario bajó en 3.437 actuaciones entre el 18 de enero y el 31 de octubre de 2026, aun con el ingreso de nuevos casos. De las 7.095 pendientes, solo 31 correspondían a sentencias anteriores a 2025.",[["Meta de 2025","El Grupo finalizó 24.871 expedientes, el 99,5 % de la meta de 25.000."],["Avance al 31 de octubre de 2026","Con 9.586 procesos finalizados, alcanzó el 95,9 % de la meta anual de 10.000."]],[["Cierre de 2025",10244],["18 ene 2026",10532],["31 oct 2026",7095]]],
+ [2,7,"E-34","89 % menos autos de corrección","El Grupo usó los autos de corrección como indicador de errores en las providencias. Al comparar el primer semestre de cada año, la cifra bajó de 63 en 2024 a 7 en 2026.",[["Para los consumidores","Los criterios compartidos permiten dar respuestas más uniformes ante situaciones similares."],["Para los funcionarios","El contador descuenta las suspensiones y las plantillas incorporan los datos de la Multadora. Ambas medidas reducen las oportunidades de error manual."]],[["Ene–jun 2024",63],["Ene–jun 2025",17],["Ene–jun 2026",7]]],
+ [3,7,"E-08, E-14, E-22 a E-25 y E-35","Qué cambia para quienes usan el servicio","Antes, el número de un auto solo permitía distinguir un archivo de una multa. Ahora el Grupo puede identificar por qué se cerró un expediente.",[["Para el consumidor","Los criterios compartidos permiten resolver de forma más uniforme y oportuna situaciones similares, incluso cuando la empresa está en liquidación."],["Para la Delegatura","Doce subtipos de autos permiten estudiar las causas de archivo. La coordinación contrasta los reportes de inventario con el tablero de reparto para orientar el trabajo."],["Para los funcionarios","Un mapa del trámite y plantillas comunes facilitan la inducción y reducen la necesidad de repetir cálculos."]]],
+ [4,8,"E-11, E-14 a E-18 y E-26","Una metodología que otras áreas pueden usar","El equipo desarrolló sus herramientas sin costo adicional para la entidad. Otra dependencia con trámites repetitivos puede aplicar cinco pasos.",[["1 y 2 · Diagnosticar y acordar","Preguntar a quienes realizan el trámite dónde se demora y escribir criterios comunes para las decisiones recurrentes."],["3 y 4 · Automatizar y conectar","Automatizar las operaciones mecánicas, conservar el análisis jurídico en manos del funcionario y conectar los datos con plantillas únicas."],["5 · Medir","Elegir indicadores que reflejen el problema, como los motivos de archivo o los autos de corrección."],["Continuidad","El equipo actualiza las suspensiones de cada vigencia y transmite el conocimiento mediante una caja de herramientas y capacitaciones entre pares."]]],
+ [5,9,"","Cinco personas detrás del cambio","Cada integrante asumió una responsabilidad y revisó el trabajo de sus compañeros. Estos son los porcentajes de participación consignados en la postulación.",[["Lizz Dahiam Pacheco Ramírez · 20 %","Líder. Coordinó el plan, preparó el lineamiento de liquidación judicial y siguió las metas."],["Javier Andrés Meléndez Ordóñez · 30 %","Creó la primera herramienta, elaboró el mapa del trámite y capacitó al equipo."],["Juan Guillermo Sandoval Montero · 25 %","Propuso las reglas de conteo y desarrolló el contador, la Multadora y la calculadora 2.1.0."],["Luis Mario Cuevas Cabrera · 12,5 %","Suplente. Aportó al análisis jurídico y ajustó el auto de archivo para uso masivo."],["Obdulia Eliana Ñañez Gasca · 12,5 %","Identificó las plantillas que debían migrar y documentó la capacitación sobre la caja de herramientas."]]],
+ [6,10,"","¿Por qué elegir a este equipo?","Con los recursos disponibles, cinco funcionarios lograron que una solución individual se convirtiera en una forma compartida de trabajar. El promedio mensual de autos de terminación aumentó un 59 % y los autos de corrección disminuyeron un 89 % en los periodos comparados.",[["El cambio para el ciudadano","El equipo puede explicar cómo contó el plazo, cómo calculó la multa y por qué archivó el expediente. Así dedica más tiempo a estudiar cada caso."],["Cómo comprobarlo","El índice de las páginas 11 y 12 identifica 40 evidencias. Entre ellas figuran el reporte de procesos finalizados (E-06), los autos de corrección (E-34) y los videos del contador y la Multadora (E-37 y E-38)."]]]
+]
+const modal=$('modal'), canvas=$('canvas'), keys=new Set(), panels=[]
+const eyeHeight=1.75, turnSpeed=Math.PI/2, walkSpeed=3.3
+let current=0, renderer, scene, camera, floor, yaw=0, pitch=0, target, pointer, frame, last=0
+// La placa y la puerta ocupan paredes opuestas, fuera de la numeración.
+const wallCount=slides.length+2
+const wallAngle=slot=>-slot*2*Math.PI/wallCount
+const angle=i=>{
+ const n=(i+slides.length)%slides.length
+ return wallAngle(n<5?n+1:n+2)
+}
+const roomRadius=3.31/Math.tan(Math.PI/wallCount)
+let overview=false, centerpiece
+function clearPath(p){
+ const r=Math.hypot(p.x,p.z)
+ if(r<3.04){
+  p.x=r?p.x*3.04/r:0;p.z=r?p.z*3.04/r:3.04
+ }
+ for(const x of [-5,5]){
+  const dx=p.x-x,dz=p.z-Math.max(-1.45,Math.min(1.45,p.z))
+  const d=Math.hypot(dx,dz)
+  if(d<.76){p.x+=d?dx*(.76/d-1):.76;p.z+=d?dz*(.76/d-1):0}
+ }
+}
+const limit=(x,z)=>Math.max(1,Math.hypot(x,z)/(roomRadius-1.1))
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a))
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+function surface(w,h,draw){
+ const c=document.createElement('canvas')
+ c.width=w;c.height=h
+ draw(c.getContext('2d'))
+ const map=new THREE.CanvasTexture(c)
+ map.encoding=THREE.sRGBEncoding
+ map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+ return map
+}
+const captions=[
+ ["Después de la sentencia","¿Cómo responder a más consumidores con el mismo equipo de cinco personas?"],
+ ["Del plazo a la multa","El equipo automatizó el conteo de términos y el cálculo de la sanción."],
+ ["Empresas en liquidación","Un criterio común para resolver los casos de imposibilidad legal de cumplir."],
+ ["Más decisiones al mes","Con el mismo equipo, el promedio mensual pasó de 775 a 1.232 autos de terminación."],
+ ["Menos casos pendientes","El inventario bajó de 10.532 actuaciones en enero a 7.095 en octubre de 2026."],
+ ["Menos correcciones","Los autos de corrección pasaron de 63 a 7 entre el primer semestre de 2024 y el de 2026."],
+ ["Decisiones más claras","Doce subtipos de autos permiten identificar las causas de archivo."],
+ ["Compartir lo aprendido","Otras áreas pueden adaptar las reglas, los cálculos y la forma de medir resultados."],
+ ["Cinco personas, un equipo","Cinco funcionarios unieron su experiencia para mejorar el trámite."],
+ ["Una respuesta oportuna","Criterios comunes y menos cálculos manuales para atender mejor a los consumidores."]
+]
+function poster(n){
+ const [title,description]=captions[n]
+ const map=surface(1400,900,g=>{
+  g.fillStyle='#11243a';g.fillRect(0,0,1400,900)
+ })
+ const g=map.image.getContext('2d')
+ const team=n===8
+ function lettering(){
+  g.save()
+  if(team)g.translate(0,48)
+  const shade=g.createLinearGradient(0,450,0,900)
+  shade.addColorStop(0,'rgba(0,0,0,0)')
+  shade.addColorStop(.38,'rgba(0,0,0,.68)')
+  shade.addColorStop(.7,'rgba(0,0,0,.86)')
+  shade.addColorStop(1,'rgba(0,0,0,.96)')
+  g.fillStyle=shade;g.fillRect(0,450,1400,450)
+  g.fillStyle='#f2cc88';g.fillRect(66,603,82,5)
+  g.font='600 29px Arial'
+  g.fillText(String(n+1).padStart(2,'0')+'   /   '+names[slides[n][0]].toUpperCase(),170,616)
+  g.fillStyle='#fffaf0';g.font='76px Georgia'
+  g.fillText(title,64,707,1270)
+  g.font='43px Arial';g.fillStyle='#f5f4ef'
+  let line='',y=team?768:779
+  for(const word of description.split(' ')){
+   const next=line?line+' '+word:word
+   if(g.measureText(next).width>1260){g.fillText(line,68,y);line=word;y+=54}
+   else line=next
+  }
+  g.fillText(line,68,y)
+  g.restore()
+  map.needsUpdate=true;frameDirty=true
+ }
+ lettering()
+ const img=new Image()
+ img.onload=()=>{
+  const scale=Math.max(1400/img.width,900/img.height)
+  const w=1400/scale,h=900/scale
+  g.drawImage(img,(img.width-w)/2,(img.height-h)*(team ? .12 : .3),w,h,0,0,1400,900)
+  lettering()
+ }
+ img.src=photos[n]
+ return map
+}
+function build(){
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true})
+ renderer.outputEncoding=THREE.sRGBEncoding
+ renderer.shadowMap.enabled=true
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap
+ renderer.shadowMap.autoUpdate=false
+ renderer.shadowMap.needsUpdate=true
+ scene=new THREE.Scene()
+ lastPose=new THREE.Matrix4();direction=new THREE.Vector3();inverse=new THREE.Quaternion()
+ camera=new THREE.PerspectiveCamera(58,1,.04,50)
+ // Three r128 solo convierte automáticamente las texturas marcadas como sRGB.
+ const linear=hex=>new THREE.Color(hex).convertSRGBToLinear()
+ const paint=color=>new THREE.MeshLambertMaterial({color:linear(color)})
+ const glow=color=>new THREE.MeshBasicMaterial({color:linear(color)})
+ const brass=new THREE.MeshStandardMaterial({color:linear(0xe5b867),metalness:.21,roughness:.42}),ink=paint(0x102948),stone=paint(0xe8dfce),light=glow(0xfff4dc)
+ function box(parent,x,y,z,w,h,d,m){
+  const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m)
+  mesh.position.set(x,y,z);parent.add(mesh);return mesh
+ }
+ scene.add(new THREE.HemisphereLight(0xf2f6ff,0xd5bcac,.52))
+ const wood=surface(1024,1024,g=>{
+  for(let j=0;j<16;j++){
+   const y=j*64
+   g.fillStyle='hsl(30,32%,'+(49+Math.random()*12)+'%)';g.fillRect(0,y,1024,64)
+   for(let k=0;k<300;k++){
+    g.fillStyle=k%2?'#512c1714':'#ffdfbb14'
+    g.fillRect(Math.random()*1200-180,y+Math.random()*64,Math.random()*300,1)
+   }
+   g.fillStyle='#39291daa';g.fillRect(0,y,1024,2);g.fillRect(Math.random()*1024,y,2,64)
+  }
+ })
+ wood.wrapS=wood.wrapT=THREE.RepeatWrapping;wood.repeat.set(10,10)
+ floor=box(scene,0,-.1,0,32,.2,32,new THREE.MeshLambertMaterial({map:wood}))
+ const ceiling=box(scene,0,5.1,0,32,.2,32,stone)
+ // Elementos de la sala de entrada y de la estación del equipo.
+ const gilded=new THREE.MeshStandardMaterial({color:linear(0xe8ad53),metalness:.43,roughness:.3})
+ const porcelain=new THREE.MeshStandardMaterial({color:linear(0x225887),roughness:.23})
+ const sphere=new THREE.SphereGeometry(1,16,12)
+ const shade=surface(128,128,g=>{
+  const grad=g.createRadialGradient(64,64,0,64,64,64)
+  grad.addColorStop(0,'rgba(12,6,2,.55)')
+  grad.addColorStop(1,'rgba(12,6,2,0)')
+  g.fillStyle=grad;g.fillRect(0,0,128,128)
+ })
+ function place(parent,geometry,material,x=0,y=0,z=0){
+  const item=new THREE.Mesh(geometry,material)
+  item.position.set(x,y,z);parent.add(item);return item
+ }
+ function base(wall,x){
+  const group=new THREE.Group()
+  group.position.set(x,0,.56);wall.add(group)
+  const shadow=place(group,new THREE.PlaneGeometry(1.25,.84),new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}),0,.006)
+  shadow.rotation.x=-Math.PI/2
+  return group
+ }
+ function turned(group,profile,material){
+  place(group,new THREE.LatheGeometry(profile.map(([r,h])=>new THREE.Vector2(r,h)),48),material)
+ }
+ function flag(wall){
+  const pole=base(wall,-3.08)
+  turned(pole,[[.29,0],[.29,.048],[.24,.07],[.23,.1],[.09,.14],[.05,.21],[.024,.25],[.024,3.47],[.06,3.51],[0,3.69]],gilded)
+  place(pole,sphere,gilded,0,3.47).scale.setScalar(.061)
+  // Los pliegues mantienen la proporción 2:1:1 de las franjas.
+  const cloth=new THREE.PlaneGeometry(1,1,64,32)
+  const pos=cloth.attributes.position
+  for(let n=0;n<pos.count;n++){
+   const u=pos.getX(n)+.5,v=.5-pos.getY(n)
+   const fold=Math.sin(13*u+.7*v)
+   pos.setXYZ(n,u*(.85-.15*v)+.038*fold*u,
+    3.34-1.04*v-.54*u+.045*u*fold,
+    .15*Math.sin(13*u+.75*v)*Math.sqrt(u)+.07*u)
+  }
+  cloth.computeVertexNormals()
+  const stripes=surface(32,256,g=>{
+   g.fillStyle='#ffcd00';g.fillRect(0,0,32,128)
+   g.fillStyle='#003893';g.fillRect(0,128,32,64)
+   g.fillStyle='#ce1126';g.fillRect(0,192,32,64)
+  })
+  place(pole,cloth,new THREE.MeshStandardMaterial({map:stripes,side:THREE.DoubleSide,roughness:.85}))
+ }
+ function flowers(wall,x){
+  const vase=base(wall,x)
+  box(vase,0,.48,0,.51,.96,.51,stone)
+  box(vase,0,.06,0,.56,.12,.56,ink)
+  box(vase,0,.96,0,.56,.026,.56,gilded)
+  turned(vase,[[.14,.975],[.16,1.02],[.125,1.065],[.21,1.22],[.225,1.34],[.2,1.43],[.105,1.55],[.09,1.69],[.135,1.73],[.08,1.73],[.075,1.58]],porcelain)
+  for(const [y,r] of [[1.01,.158],[1.08,.136],[1.32,.225],[1.36,.222],[1.54,.115],[1.72,.133]]){
+   place(vase,new THREE.TorusGeometry(r,.009,6,48),gilded,0,y).rotation.x=Math.PI/2
+  }
+  const green=paint(0x325d40),parts=[],dummy=new THREE.Object3D()
+  function oval(color,x,y,z,w,h,d,rx,rz){
+   dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(rx,0,rz)
+   dummy.updateMatrix();parts.push([dummy.matrix.clone(),linear(color)])
+  }
+  for(let j=0;j<13;j++){
+   const a=j*2.4
+   oval(j%2?0x387050:0x224e35,.14*Math.cos(a),1.82+.04*(j%3),.12*Math.sin(a),.058,.25,.024,Math.sin(a),-Math.cos(a))
+  }
+  // Ramas arqueadas de orquídeas, con cinco pétalos y un centro contrastante.
+  for(const [dx,dy,dz] of [[-.36,.65,.09],[.31,.81,-.04],[-.13,1.04,-.13],[.24,.42,.18]]){
+   const stem=new THREE.QuadraticBezierCurve3(new THREE.Vector3(0,1.59,0),
+    new THREE.Vector3(dx*.15,1.69+dy*1.13,dz*.5),new THREE.Vector3(dx,1.69+dy,dz))
+   place(vase,new THREE.TubeGeometry(stem,16,.009,6,false),green)
+   for(const t of [.47,.72,.98]){
+    const p=stem.getPointAt(t),s=1.12-t*.33
+    for(let j=0;j<5;j++){
+     const a=j*2*Math.PI/5+dx
+     oval(dy>.7?0xfff6e5:0xe2abcf,p.x-.055*s*Math.sin(a),p.y+.055*s*Math.cos(a),p.z+.025,.048*s,.079*s,.016,.32,a)
+    }
+    oval(0x9f346a,p.x,p.y-.022,p.z+.066,.036,.043,.026,0,0)
+    oval(0xffc441,p.x,p.y,p.z+.09,.015,.015,.01,0,0)
+   }
+  }
+  const bouquet=new THREE.InstancedMesh(sphere,paint(0xffffff),parts.length)
+  parts.forEach(([matrix,color],n)=>{bouquet.setMatrixAt(n,matrix);bouquet.setColorAt(n,color)})
+  vase.add(bouquet)
+ }
+ // Colección central y objetos de sala. Medidas en metros.
+ const bronze=paint(0x98622f),walnut=paint(0x673b23),leather=paint(0x482721)
+ const crystal=new THREE.MeshPhongMaterial({color:0xccefff,transparent:true,opacity:.13,depthWrite:false,shininess:90})
+ const marble=new THREE.MeshLambertMaterial({map:surface(768,512,g=>{
+  g.fillStyle='#fffaf0';g.fillRect(0,0,768,512)
+  for(let j=0;j<60;j++){
+   let y=Math.random()*1000-420
+   g.beginPath();g.moveTo(0,y)
+   for(let x=0;x<=768;x+=6){y+=3+10*(Math.random()-.5);g.lineTo(x,y)}
+   g.strokeStyle='#8d878014';g.lineWidth=Math.random()*5;g.stroke()
+  }
+ })})
+ const V=(...a)=>new THREE.Vector3(...a)
+ function group(parent,x=0,y=0,z=0){
+  const o=new THREE.Group();o.position.set(x,y,z);parent.add(o);return o
+ }
+ function disc(o,r,h,y,m,x=0,z=0){
+  return place(o,new THREE.CylinderGeometry(r,r,h,48),m,x,y,z)
+ }
+ function path(o,pts,r,m){
+  return place(o,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(a=>V(...a))),Math.max(5,pts.length*4),r,8,false),m)
+ }
+ function hoop(o,x,y,z,r,t,m){
+  const ring=place(o,new THREE.TorusGeometry(r,t,8,64),m,x,y,z)
+  ring.rotation.x=Math.PI/2;return ring
+ }
+ const shadowMat=new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false})
+ function contact(o,w,d,y=.009){
+  place(o,new THREE.PlaneGeometry(w,d),shadowMat,0,y).rotation.x=-Math.PI/2
+ }
+ function plaque(o,w,h,y,z,top,bottom){
+  const map=surface(1200,Math.round(1200*h/w),g=>{
+   const H=Math.round(1200*h/w)
+   g.fillStyle='#0a2039';g.fillRect(0,0,1200,H)
+   g.strokeStyle='#deb971';g.lineWidth=6;g.strokeRect(10,10,1180,H-20)
+   g.fillStyle='#f6d691';g.textAlign='center';g.font=(H*.26)+'px Georgia'
+   g.fillText(top,600,H*.46,1090)
+   g.fillStyle='#fffbef';g.font=(H*.17)+'px Arial';g.fillText(bottom,600,H*.77,1090)
+  })
+  place(o,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map}),0,y,z)
+ }
+ const center=centerpiece=group(scene)
+ center.name='Balanza de la justicia'
+ const rug=surface(1536,1536,g=>{
+  g.fillStyle='#122c50';g.fillRect(0,0,1536,1536)
+  g.translate(768,768);g.strokeStyle='#dabb78'
+  for(const r of [285,300,628,640,719,732,755]){
+   g.lineWidth=r===732?7:2;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.stroke()
+  }
+  for(let k=0;k<96;k++){
+   g.rotate(Math.PI/48);g.beginPath();g.moveTo(646,0);g.lineTo(680,18)
+   g.lineTo(712,0);g.lineTo(680,-18);g.closePath();g.stroke()
+   g.fillStyle='#cfab64';g.fillRect(676,-4,8,8)
+  }
+ })
+ disc(center,3.24,.018,.01,ink)
+ place(center,new THREE.CircleGeometry(3.24,128),new THREE.MeshLambertMaterial({map:rug}),0,.021).rotation.x=-Math.PI/2
+ contact(center,3.8,3.8,.025)
+ disc(center,1.18,.13,.09,ink);disc(center,1.13,.04,.17,gilded)
+ disc(center,1.06,.11,.24,marble);disc(center,.96,.69,.64,marble)
+ disc(center,1.02,.04,.99,gilded);disc(center,1.09,.11,1.06,marble)
+ plaque(center,1.04,.36,.65,.97,'MET 2026','Verificación del cumplimiento')
+ turned(center,[[.53,1.12],[.53,1.19],[.43,1.22],[.39,1.29],[.19,1.38],[.13,1.5],[.09,2.95],[.18,3.1],[.09,3.3],[.08,3.6],[.15,3.72],[0,4.08]],gilded)
+ for(const y of [1.47,1.56,2.92,3.02])disc(center,.16,.045,y,bronze)
+ for(const s of [-1,1]){
+  const x=1.55*s
+  path(center,[[0,3.24,0],[s*.52,3.47,0],[s*1.25,3.25,0],[x,3.28,0]],.071,gilded)
+  path(center,[[0,3.11,0],[s*.55,3.32,0],[s*1.25,3.25,0]],.025,brass)
+  hoop(center,x,3.2,0,.094,.022,gilded).rotation.x=0
+  const pan=group(center,x,2,0)
+  turned(pan,[[0,-.19],[.25,-.16],[.48,-.08],[.59,0],[.56,.02],[.47,-.045],[.22,-.12],[0,-.14]],gilded)
+  hoop(pan,0,0,0,.58,.025,brass)
+  for(let j=0;j<3;j++){
+   const a=j*Math.PI*2/3+.22
+   path(pan,[[0,1.13,0],[.56*Math.cos(a),0,.56*Math.sin(a)]],.014,gilded)
+  }
+ }
+ place(center,sphere,bronze,0,3.26,0).scale.set(.235,.235,.13)
+ place(center,sphere,brass,0,3.26,.1).scale.set(.155,.155,.06)
+ const velvet=paint(0x851b34)
+ for(let j=0;j<10;j++){
+  const a=(j+.5)*Math.PI/5
+  const post=group(center,2.66*Math.sin(a),0,2.66*Math.cos(a))
+  contact(post,.7,.7,.027)
+  turned(post,[[.17,.023],[.17,.07],[.07,.12],[.033,.22],[.033,.87],[.07,.91],[0,.97]],gilded)
+  place(post,sphere,gilded,0,.997).scale.setScalar(.088)
+  path(center,[0,.5,1].map(k=>[2.66*Math.sin(a+k*Math.PI/5),k===.5?.65:.9,2.66*Math.cos(a+k*Math.PI/5)]),.032,velvet)
+ }
+ for(const x of [-5,5]){
+  const seat=group(scene,x);seat.rotation.y=Math.PI/2
+  contact(seat,3.85,1.25)
+  for(const u of [-1.12,1.12]){
+   box(seat,u,.23,0,.13,.42,.59,walnut)
+   box(seat,u,.04,0,.14,.065,.6,gilded)
+  }
+  box(seat,0,.4,0,3.04,.14,.78,walnut)
+  box(seat,0,.475,0,2.96,.022,.72,gilded)
+  for(const u of [-.98,0,.98])box(seat,u,.55,0,.968,.14,.71,leather)
+ }
+ // Objetos de las estaciones.
+ function exhibit(wall,x,title,sub){
+  const o=base(wall,x)
+  box(o,0,.57,0,.64,1.14,.64,marble)
+  box(o,0,.06,0,.71,.12,.71,ink)
+  box(o,0,1.15,0,.73,.04,.73,gilded)
+  plaque(o,.58,.22,.88,.325,title,sub)
+  return o
+ }
+ function hourglass(wall){
+  const o=exhibit(wall,2.69,'El tiempo','Contador de términos')
+  for(const h of [1.22,2.17])disc(o,.31,.09,h,walnut)
+  for(let k=0;k<4;k++)disc(o,.019,.9,1.7,gilded,.26*Math.sin(k*1.57+.67),.26*Math.cos(k*1.57+.67))
+  turned(o,[[.2,1.26],[.215,1.38],[.18,1.52],[.022,1.69],[.18,1.89],[.21,2],[.2,2.13]],crystal)
+  turned(o,[[.185,1.27],[.193,1.36],[0,1.49]],brass)
+  turned(o,[[.009,1.46],[.009,1.71],[.164,1.91],[0,1.91]],brass)
+ }
+ function library(wall){
+  const o=exhibit(wall,-2.68,'Criterio jurídico','Liquidación judicial')
+  box(o,0,1.55,0,.7,.76,.7,crystal)
+  for(const x of [-.35,.35])for(const z of [-.35,.35])box(o,x,1.55,z,.012,.76,.012,gilded)
+  for(let k=0;k<4;k++){
+   const b=group(o,0,1.25+k*.147);b.rotation.y=.08*(k-2)
+   const cover=[ink,velvet,walnut,ink][k]
+   box(b,0,0,0,.51,.11,.36,stone)
+   for(const y of [-.061,.061])box(b,0,y,0,.55,.015,.4,cover)
+   box(b,0,0,.19,.55,.127,.038,cover)
+   for(const x of [-.22,-.19,.19,.22])box(b,x,0,.211,.009,.12,.006,brass)
+   box(b,0,0,.211,.18,.025,.005,brass)
+  }
+ }
+ function hands(wall){
+  const o=exhibit(wall,-2.69,'Trabajo colectivo','Cinco integrantes')
+  disc(o,.32,.085,1.22,ink)
+  for(const s of [-1,1]){
+   const m=s>0?gilded:bronze
+   const hand=group(o,0,0,0);hand.rotation.y=s>0?0:Math.PI
+   path(hand,[[-.19,1.26,0],[-.27,1.46,.01],[-.18,1.68,.025],[-.105,1.74,.035]],.094,m)
+   place(hand,sphere,m,-.08,1.77,.038).scale.set(.18,.126,.075)
+   for(let k=0;k<4;k++){
+    const y=1.85-k*.053,end=.15-.013*k
+    path(hand,[[-.075,y,.072],[.04,y-.022,.121],[end,y-.055,.1],[end+.03,y-.09,.051]],.028,m)
+   }
+   path(hand,[[-.16,1.8,.03],[-.09,1.91,.036],[.043,1.88,.081]],.042,m)
+  }
+ }
+ function palm(wall){
+  const o=base(wall,2.73)
+  turned(o,[[.22,0],[.33,.53],[.33,.61],[0,.61]],porcelain)
+  hoop(o,0,.59,0,.328,.012,brass)
+  const greens=[0x255332,0x387349,0x548052].map(paint)
+  greens.forEach(m=>m.side=THREE.DoubleSide)
+  for(let j=0;j<16;j++){
+   const shrub=group(o);shrub.rotation.y=j*2.4
+   const reach=.28+.54*(j%5)/4, height=2.75-1.16*reach
+   const pos=[],idx=[]
+   for(let k=0;k<=16;k++){
+    const t=k/16,w=.105*Math.sin(Math.PI*t)**.65
+    const x=reach*t*t,y=.6+height*t-.68*reach*t**5
+    pos.push(x,y,-w,x+.027,y+.02,0,x,y,w)
+    const b=k*3
+    if(k)idx.push(b-3,b,b-2,b-2,b,b+1,b-2,b+1,b-1,b-1,b+1,b+2)
+   }
+   const geo=new THREE.BufferGeometry()
+   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals()
+   place(shrub,geo,greens[j%3])
+  }
+ }
+ // Luz difusa en el muro. Las fotografías conservan su exposición original.
+ const wallMap=surface(1024,768,g=>{
+  const ambient=g.createLinearGradient(0,0,0,768)
+  for(const [offset,value] of [[0,'#aaa8a4'],[.12,'#dfdfdf'],[.58,'#f6f5f2'],[1,'#b9b4af']])ambient.addColorStop(offset,value)
+  g.fillStyle=ambient;g.fillRect(0,0,1024,768)
+  for(const x of [292,732]){
+   g.save();g.translate(x,252);g.scale(.74,1.45)
+   const pool=g.createRadialGradient(0,0,12,0,0,246)
+   pool.addColorStop(0,'rgba(255,248,224,.95)')
+   pool.addColorStop(.48,'rgba(255,246,222,.62)')
+   pool.addColorStop(1,'rgba(255,244,221,0)')
+   g.fillStyle=pool;g.fillRect(-250,-250,500,500);g.restore()
+  }
+  // Sombra de separación entre la pared y el marco.
+  g.shadowColor='rgba(12,8,6,.62)';g.shadowBlur=19;g.shadowOffsetY=12
+  g.fillStyle='#292422';g.fillRect(173,205,678,435)
+ })
+ const walls=[0x153761,0xe8dfce].map(c=>new THREE.MeshLambertMaterial({map:wallMap,color:linear(c)}))
+ function illuminate(wall){
+  for(const x of [-1.42,1.42]){
+   const head=group(wall,x,4.69,1.39);head.rotation.x=.46
+   disc(head,.112,.34,0,ink);disc(head,.114,.023,-.15,gilded);disc(head,.097,.015,-.174,light)
+  }
+ }
+ // Las luces y objetos son estáticos. Solo se calculan las sombras al montar la sala.
+ const key=new THREE.SpotLight(0xffdfac,1.72,12,.84,.76,1)
+ key.position.set(2.6,4.88,3.3);key.target.position.set(0,1.72,0)
+ key.castShadow=true
+ key.shadow.mapSize.set(1024,1024)
+ Object.assign(key.shadow.camera,{near:.35,far:12})
+ key.shadow.bias=-.00018;key.shadow.normalBias=.018
+ const skylight=new THREE.DirectionalLight(0xfff1dc,.63)
+ skylight.position.set(-4,14,3.5)
+ skylight.castShadow=true
+ skylight.shadow.mapSize.set(2048,2048)
+ Object.assign(skylight.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:.5,far:32})
+ skylight.shadow.camera.updateProjectionMatrix()
+ skylight.shadow.bias=-.00035;skylight.shadow.normalBias=.025
+ const rim=new THREE.SpotLight(0xcbe1ff,1.18,10,.94,.8,1)
+ rim.position.set(-3.1,4.7,-2.6);rim.target.position.set(0,2.36,0)
+ scene.add(key,key.target,skylight,rim,rim.target)
+ // Cristal de protección. Compartimos la geometría y el programa entre los 10 cuadros.
+ const pane=new THREE.PlaneGeometry(4.336,2.786)
+ const glazing=new THREE.ShaderMaterial({
+  transparent:true,depthWrite:false,
+  vertexShader:`
+   varying vec2 st;
+   varying vec3 worldPoint;
+   varying vec3 outward;
+   void main(){
+    st=uv;
+    vec4 point=modelMatrix*vec4(position,1.);
+    worldPoint=point.xyz;
+    outward=normalize(mat3(modelMatrix)*normal);
+    gl_Position=projectionMatrix*viewMatrix*point;
+   }`,
+  fragmentShader:`
+   varying vec2 st;
+   varying vec3 worldPoint;
+   varying vec3 outward;
+   float softLine(float d,float width){
+    return 1.-smoothstep(0.,width,abs(d));
+   }
+   void main(){
+    vec3 eye=normalize(cameraPosition-worldPoint);
+    vec3 n=normalize(outward);
+    vec3 reflected=reflect(-eye,n);
+    float fresnel=pow(1.-clamp(dot(eye,n),0.,1.),4.);
+    // Intersección del rayo reflejado con los aros de luz del techo.
+    float ceiling=(4.95-worldPoint.y)/max(.045,reflected.y);
+    float radius=length(worldPoint.xz+ceiling*reflected.xz);
+    float rings=softLine(radius-11.69,.23)+softLine(radius-5.23,.31)
+                +softLine(radius-2.69,.31);
+    rings*=smoothstep(.08,.32,reflected.y);
+    // Luz difusa del entorno y reflejo estrecho del canto pulido.
+    float lateral=dot(reflected,cross(vec3(0.,1.,0.),n));
+    float sweep=lateral-.28*reflected.y;
+    float sheen=softLine(sweep+.52,.23)+.38*softLine(sweep-.39,.12);
+    vec2 border=min(st,1.-st)*vec2(4.336,2.786);
+    float bevel=softLine(min(border.x,border.y),.013);
+    float mask=smoothstep(.27,.58,st.y);
+    float strength=(.012+.105*fresnel+.075*sheen+.092*rings)*mix(.08,1.,mask);
+    vec3 tint=mix(vec3(.80,.90,1.),vec3(1.,.945,.81),clamp(rings,0.,1.));
+    gl_FragColor=vec4(tint,min(.19,strength)+bevel*.24);
+   }`
+ })
+ function architecturalPanel(wall,door){
+  const w=door?2.84:4.38,h=door?4.26:2.92,y=door?h/2:2.35
+  const map=surface(door?1024:1536,door?1536:1024,g=>{
+   g.fillStyle=door?'#412819':'#eee4d1';g.fillRect(0,0,1536,1536)
+  })
+  const image=new Image()
+  image.onload=()=>{
+   map.image.getContext('2d').drawImage(image,0,0,map.image.width,map.image.height)
+   map.needsUpdate=true;frameDirty=true
+  }
+  image.src=door?window.salaMET.door:window.salaMET.logo
+  const face=place(wall,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map}),0,y,.158)
+  face.name=door?'Puerta al jardín':'Placa SIC'
+  box(wall,0,y,.075,w+.06,h+.06,.15,door?walnut:brass)
+  if(door){
+   for(const x of [-1.49,1.49]){
+    box(wall,x,2.17,.12,.15,4.34,.24,walnut)
+    box(wall,x,2.17,.25,.021,4.34,.02,gilded)
+   }
+   box(wall,0,4.34,.13,3.24,.16,.28,walnut)
+   box(wall,0,.018,.24,2.86,.036,.23,gilded)
+   palm(wall)
+  }else{
+   flag(wall);flowers(wall,2.71)
+  }
+ }
+ for(let slot=0;slot<wallCount;slot++){
+  const special=slot===0||slot===6
+  const i=slot<6?slot-1:slot-2
+  const wall=new THREE.Group()
+  scene.add(wall);wall.rotation.y=wallAngle(slot);wall.translateZ(-roomRadius)
+  box(wall,0,2.5,-.1,6.65,5,.2,special?ink:walls[slot%2])
+  for(const y of [.12,4.72]){
+   box(wall,0,y,0,6.62,.2,.12,ink)
+   box(wall,0,y+.09,.07,6.6,.023,.03,brass)
+  }
+  for(const x of [-3,3]){
+   box(wall,x,2.45,.06,.26,4.5,.2,stone)
+   box(wall,x,2.45,.17,.028,4.5,.025,brass)
+  }
+  box(wall,0,4.94,1.4,5.55,.1,.08,ink)
+  box(wall,0,4.88,1.4,5.5,.02,.055,light)
+  illuminate(wall)
+  for(const h of [.32,4.49,4.56])box(wall,0,h,.03,6.6,.021,.04,brass)
+  if(special){architecturalPanel(wall,slot===6);continue}
+  if([3,5,7,9].includes(i))palm(wall)
+  if(i===1)hourglass(wall)
+  if(i===2)library(wall)
+  if(i===8)hands(wall)
+  if(i===0)plaque(wall,2.1,.41,.58,.07,'Del cálculo manual a la decisión oportuna','Mejor equipo de trabajo  ·  2026')
+  
+  if(i===0||i===8)flowers(wall,2.71)
+  {
+   box(wall,0,2.25,.085,4.44,2.88,.16,brass)
+   const panel=box(wall,0,2.25,.175,4.34,2.79,.035,new THREE.MeshBasicMaterial({map:poster(i)}))
+   panel.userData.i=i;panels.push(panel)
+   const glass=place(panel,pane,glazing,0,0,.022)
+   glass.name='Cristal de protección'
+   glass.raycast=()=>{} // El clic pertenece a la fotografía, también con selección recursiva.
+  }
+ }
+ for(const r of [2.6,2.72,5.2,11.6,11.74]){
+  const ring=new THREE.Mesh(new THREE.RingGeometry(r,r+.055,128),light)
+  ring.rotation.x=Math.PI/2;ring.position.y=4.95;scene.add(ring)
+ }
+ // Agrupar molduras y piezas repetidas para reducir el trabajo de la GPU.
+ scene.updateMatrixWorld(true)
+ const batches=new Map()
+ scene.traverse(o=>{
+  if(o===ceiling||!o.isMesh||o.geometry.type!=='BoxGeometry'||o===floor||o.material.map||o.material.transparent)return
+  if(!batches.has(o.material))batches.set(o.material,[])
+  batches.get(o.material).push(o)
+ })
+ for(const [mat,items] of batches){
+  if(items.length<8)continue
+  const batch=new THREE.InstancedMesh(new THREE.BoxGeometry(),mat,items.length)
+  items.forEach((item,j)=>{
+   const {width,height,depth}=item.geometry.parameters
+   batch.setMatrixAt(j,item.matrixWorld.clone().scale(V(width,height,depth)))
+   item.parent.remove(item)
+  })
+  scene.add(batch)
+ }
+ scene.traverse(o=>{
+  if(!o.isMesh||o===ceiling||o.material.transparent||o.material.isMeshBasicMaterial)return
+  o.receiveShadow=true
+  o.castShadow=o!==floor&&!walls.includes(o.material)&&o.material.map!==rug
+ })
+ resize()
+}
+function resize(){
+ if(!renderer)return
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.75))
+ renderer.setSize(innerWidth,innerHeight);frameDirty=true
+ camera.aspect=innerWidth/innerHeight
+ camera.fov=Math.max(58,2*Math.atan(.5/camera.aspect)*180/Math.PI)
+ camera.updateProjectionMatrix()
+}
+function select(i){
+ current=(i+slides.length)%slides.length
+ $('read').textContent=(current+1)+'/'+slides.length+'  Ver ficha'
+ $('canvas').setAttribute('aria-label',captions[current].join('. ')+'. '+descriptions[current])
+}
+const motion={turn:0,walk:0}
+function stopMotion(){
+ keys.clear()
+ motion.turn=motion.walk=0
+}
+// La misma curva de aceleración y frenado para el giro y la marcha.
+function motionStep(axis,goal,dt){
+ if(reduced.matches){motion[axis]=0;return goal*dt}
+ const tau=.085
+ const previous=motion[axis]
+ let speed=goal+(previous-goal)*Math.exp(-dt/tau)
+ if(!goal&&Math.abs(speed)<.002)speed=0
+ motion[axis]=speed
+ return goal*dt+(previous-speed)*tau
+}
+function centralView(){
+ overview=true;target=null;stopMotion()
+ yaw=.18;pitch=.045
+ const d=Math.min(9,Math.max(6.1,3.85/camera.aspect**.45))
+ camera.position.set(d*Math.sin(yaw),eyeHeight,d*Math.cos(yaw))
+ $('read').textContent='Iniciar el recorrido'
+ $('canvas').setAttribute('aria-label','Balanza dorada sobre un pedestal de mármol en el centro de la sala')
+}
+function guide(i,instant=false){
+ stopMotion()
+ if(overview||Math.abs(wrap(yaw-angle(i)))>1.45||Math.hypot(camera.position.x,camera.position.z)<6){instant=true;overview=false}
+ select(i)
+ const a=angle(current)
+ const halfWidth=Math.max(.5,.554*camera.aspect)
+ const decorated=[0,1,2,8].includes(current)
+ const distance=decorated?Math.max(4.3,.65+3.48/halfWidth):Math.max(3.65,.2+2.43/halfWidth)
+ const radius=Math.max(6.25,roomRadius-distance)
+ target={x:-radius*Math.sin(a),z:-radius*Math.cos(a),yaw:a,pitch:Math.atan(.5/(roomRadius-radius))}
+ if(instant||reduced.matches)moveToTarget(1)
+}
+function moveToTarget(k){
+ const p=camera.position
+ p.x+=(target.x-p.x)*k;p.z+=(target.z-p.z)*k
+ yaw+=wrap(target.yaw-yaw)*k;pitch+=(target.pitch-pitch)*k
+ if(Math.hypot(target.x-p.x,target.z-p.z,wrap(target.yaw-yaw),target.pitch-pitch)<.001)target=null
+}
+let direction,inverse,lastPose,lastAspect
+function animate(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now
+ const p=camera.position
+ if(!modal.open){
+  const held=(a,b)=>Number(keys.has(a)||keys.has(b))
+  const turn=held('a','arrowleft')-held('d','arrowright')
+  const walk=held('w','arrowup')-held('s','arrowdown')
+  const delta=motionStep('turn',turn*turnSpeed,dt)
+  const distance=motionStep('walk',walk*walkSpeed,dt)
+  if(delta||distance){
+   target=null
+   const heading=yaw+delta/2
+   yaw=wrap(yaw+delta)
+   pitch*=Math.exp(-7*dt)
+   p.x-=distance*Math.sin(heading)
+   p.z-=distance*Math.cos(heading)
+  }
+  if(target)moveToTarget(1-Math.exp(-5*dt))
+  p.y=eyeHeight
+  const scale=limit(p.x,p.z)
+  p.x/=scale;p.z/=scale
+  const oldX=p.x,oldZ=p.z
+  clearPath(p)
+  if(target&&(p.x!==oldX||p.z!==oldZ))target=null
+  camera.rotation.set(pitch,yaw,0,'YXZ')
+  if(!target){
+   inverse.copy(camera.quaternion).invert()
+   let looking=-1,best=.33
+   panels.forEach((o,index)=>{
+    const q=o.getWorldPosition(direction).sub(p).applyQuaternion(inverse)
+    const offset=Math.abs(q.x/q.z)
+    if(q.z<0&&offset<best){best=offset;looking=index}
+   })
+   if(looking>=0&&overview&&Math.hypot(p.x,p.z)>8&&Math.cos(yaw-angle(looking))>.55){
+    overview=false;select(looking)
+   }else if(looking>=0&&!overview&&looking!==current)select(looking)
+  }
+ }
+ camera.updateMatrixWorld()
+ if(frameDirty||!lastPose.equals(camera.matrixWorld)||lastAspect!==camera.aspect){
+  renderer.render(scene,camera);lastPose.copy(camera.matrixWorld);lastAspect=camera.aspect;frameDirty=false
+ }
+ frame=requestAnimationFrame(animate)
+}
+function enter(i){
+ if(!renderer){
+  try{build()}catch(error){console.warn(error);renderer=null;panels.length=0;present(i);return}
+ }
+ $('start').hidden=true;$('tour').hidden=false
+ resize();centralView();$('read').focus()
+ frame=requestAnimationFrame(animate)
+}
+function home(){
+ cancelAnimationFrame(frame);stopMotion();pointer=null
+ $('tour').hidden=true;$('start').hidden=false;$('enter').focus()
+}
+let frameDirty=false,page=-1
+const pdf=document.querySelector('header a').getAttribute('href')
+function show(i){
+ if(i!==-1)return present(i)
+ page=-1;stopMotion();pointer=null
+ $('tag').textContent='Guía de visita'
+ $('title').textContent='Cómo recorrer la sala'
+ $('story').textContent='Pulsa «Inicio» para volver a la balanza. Usa las flechas inferiores para recorrer los 10 cuadros. Pulsa un cuadro o «Ver ficha» para consultar el texto. Dentro de ella, avanza o retrocede con las flechas del teclado.'
+ $('detail').textContent='Avanza con ↑ o W y retrocede con ↓ o S. Gira 360° con ← y → o con A y D. También puedes arrastrar horizontalmente para girar y tocar el suelo para caminar. Pulsa Esc para cerrar una ficha o volver a la portada.'
+ $('source').hidden=$('back').hidden=$('progress').hidden=true
+ $('continue').textContent='Volver a la sala'
+ modal.showModal()
+}
+function present(n){
+ if(n<0)return
+ if(n>=slides.length){modal.close();home();return}
+ page=n;stopMotion();pointer=null
+ const [i,p,refs,title,story,points,series]=slides[n]
+ if(!$('tour').hidden){guide(n,true);camera.rotation.set(pitch,yaw,0,'YXZ');frameDirty=true}
+ else select(n)
+ $('tag').textContent='0'+(i+1)+' · '+names[i]+'   /   '+(n+1)+' de '+slides.length
+ $('title').textContent=title
+ $('story').textContent=story
+ $('progress').hidden=false
+ $('progress').max=slides.length;$('progress').value=n+1
+ const rows=series ? [['Comparación por periodo',series.map(([label,value])=>label+' · '+value.toLocaleString('es-CO')).join('   /   ')],...points] : points
+ $('detail').replaceChildren()
+ for(const [key,body] of rows){
+  const item=document.createElement('div')
+  item.innerHTML='<strong>'+key+'</strong> '+body
+  $('detail').append(item)
+ }
+ $('source').hidden=false
+ $('source').href=pdf+'#page='+p
+ $('source').textContent='Informe · pág. '+p+' ↗'+(refs?'   ·   '+refs:'')
+ $('back').hidden=n===0
+ $('continue').textContent=n===slides.length-1?'Finalizar':'Siguiente →'
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+$('continue').onclick=()=>page<0?modal.close():present(page+1)
+$('back').onclick=()=>present(page-1)
+$('present').onclick=()=>present(0)
+modal.onkeydown=e=>{
+ if(page<0||e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();e.stopPropagation()
+  if(!e.repeat)present(page+(e.key==='ArrowRight'?1:-1))
+ }
+}
+names.forEach((name,i)=>{
+ const button=document.createElement('button')
+ button.innerHTML='<b>0'+(i+1)+'</b>'+name
+ button.onclick=()=>present(slides.findIndex(s=>s[0]===i))
+ $('stations').append(button)
+})
+$('enter').onclick=()=>enter(0)
+$('prev').onclick=()=>guide(overview?-1:current-1)
+$('next').onclick=()=>guide(overview?0:current+1)
+$('home').onclick=home
+$('centerView').onclick=centralView
+$('help').onclick=()=>show(-1)
+$('read').onclick=()=>overview?guide(0):show(current)
+$('close').onclick=()=>modal.close()
+modal.onclick=e=>{const r=modal.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}
+addEventListener('resize',resize)
+addEventListener('blur',()=>{stopMotion();pointer=null})
+addEventListener('keydown',e=>{
+ if(modal.open||$('tour').hidden)return
+ if(e.key==='Escape')home()
+ else if(!e.altKey&&!e.metaKey&&!e.ctrlKey){
+  const key=e.key.toLowerCase()
+  if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(key)){
+   e.preventDefault()
+   keys.add(key)
+  }
+ }
+})
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()))
+canvas.onpointerdown=e=>{
+ if(!e.isPrimary)return
+ stopMotion()
+ canvas.setPointerCapture(e.pointerId)
+ pointer={x:e.clientX,y:e.clientY,yaw,moved:false}
+}
+canvas.onpointermove=e=>{
+ if(!pointer||!e.isPrimary)return
+ const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y
+ if(Math.hypot(dx,dy)<5&&!pointer.moved)return
+ target=null;pointer.moved=true
+ yaw=wrap(pointer.yaw-dx*.005)
+}
+canvas.onpointercancel=()=>pointer=null
+canvas.onpointerup=e=>{
+ if(!pointer||!e.isPrimary)return
+ const moved=pointer.moved;pointer=null
+ if(moved)return
+ const ray=new THREE.Raycaster()
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera)
+ const hit=ray.intersectObjects([...panels,floor,centerpiece],true)[0]
+ if(hit&&hit.object!==floor&&!panels.includes(hit.object)){
+  if(hit.object.parent===centerpiece&&hit.point.y<.04)return
+  guide(0,true);return
+ }
+ if(!hit)return
+ if(hit.object!==floor){guide(hit.object.userData.i,true);show(current);return}
+ const {x,z}=hit.point
+ const scale=limit(x,z)
+ target={x:x/scale,z:z/scale,yaw,pitch:0}
+ if(reduced.matches){clearPath(target);moveToTarget(1)}
+}
+</script>
+</body>
+</html>
